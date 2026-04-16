@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fashion Snake Game</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f7fbff;
+            text-align: center;
+        }
+
+        h1 {
+            color: #f4a6b8;
+            margin-top: 20px;
+        }
+
+        canvas {
+            background-color: #ffffff;
+            border: 4px solid #a7c7e7;
+            margin-top: 20px;
+        }
+
+        .info {
+            margin-top: 10px;
+            color: #555;
+            font-size: 18px;
+        }
+
+        .game-over {
+            color: #f4a6b8;
+            font-size: 22px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            color: #f4a6b8;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Fashion Snake 👕</h1>
+    <p>Collect shirts to build your outfit. Use arrow keys to move.</p>
+
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+    <div class="info">
+        Style Points: <span id="score">0</span>
+    </div>
+
+    <div class="game-over" id="gameOverText">
+        Game Over — Press SPACE to Restart
+    </div>
+
+    <a href="scratch.html">← Back to Scratch Page</a>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        const grid = 20;
+        let count = 0;
+        let gameOver = false;
+
+        let snake = {
+            x: 160,
+            y: 160,
+            dx: grid,
+            dy: 0,
+            cells: [],
+            maxCells: 4
+        };
+
+        let food = {
+            x: 320,
+            y: 320
+        };
+
+        let score = 0;
+
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min)) + min;
+        }
+
+        function drawShirt(x, y) {
+            ctx.fillStyle = "#f4a6b8";
+
+            // body
+            ctx.fillRect(x + 4, y + 6, 12, 10);
+
+            // sleeves
+            ctx.fillRect(x, y + 6, 4, 6);
+            ctx.fillRect(x + 16, y + 6, 4, 6);
+
+            // collar
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(x + 7, y + 6, 6, 3);
+        }
+
+        function loop() {
+            requestAnimationFrame(loop);
+
+            if (gameOver) return;
+
+            if (++count < 6) return;
+            count = 0;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            snake.x += snake.dx;
+            snake.y += snake.dy;
+
+            if (snake.x < 0 || snake.x >= canvas.width ||
+                snake.y < 0 || snake.y >= canvas.height) {
+                endGame();
+                return;
+            }
+
+            snake.cells.unshift({ x: snake.x, y: snake.y });
+
+            if (snake.cells.length > snake.maxCells) {
+                snake.cells.pop();
+            }
+
+            // draw shirt (food)
+            drawShirt(food.x, food.y);
+
+            // draw snake
+            ctx.fillStyle = "#a7c7e7";
+            snake.cells.forEach(function (cell, index) {
+                ctx.fillRect(cell.x, cell.y, grid - 1, grid - 1);
+
+                // eat shirt
+                if (cell.x === food.x && cell.y === food.y) {
+                    snake.maxCells++;
+                    score++;
+                    document.getElementById("score").textContent = score;
+
+                    food.x = getRandomInt(0, 20) * grid;
+                    food.y = getRandomInt(0, 20) * grid;
+                }
+
+                // collision with self
+                for (let i = index + 1; i < snake.cells.length; i++) {
+                    if (cell.x === snake.cells[i].x && cell.y === snake.cells[i].y) {
+                        endGame();
+                    }
+                }
+            });
+        }
+
+        function endGame() {
+            gameOver = true;
+            document.getElementById("gameOverText").style.display = "block";
+        }
+
+        function resetGame() {
+            snake = {
+                x: 160,
+                y: 160,
+                dx: grid,
+                dy: 0,
+                cells: [],
+                maxCells: 4
+            };
+
+            food.x = getRandomInt(0, 20) * grid;
+            food.y = getRandomInt(0, 20) * grid;
+
+            score = 0;
+            document.getElementById("score").textContent = score;
+
+            gameOver = false;
+            document.getElementById("gameOverText").style.display = "none";
+        }
+
+        document.addEventListener("keydown", function (e) {
+            if (gameOver && e.code === "Space") {
+                resetGame();
+                return;
+            }
+
+            if (e.which === 37 && snake.dx === 0) {
+                snake.dx = -grid;
+                snake.dy = 0;
+            } else if (e.which === 38 && snake.dy === 0) {
+                snake.dy = -grid;
+                snake.dx = 0;
+            } else if (e.which === 39 && snake.dx === 0) {
+                snake.dx = grid;
+                snake.dy = 0;
+            } else if (e.which === 40 && snake.dy === 0) {
+                snake.dy = grid;
+                snake.dx = 0;
+            }
+        });
+
+        requestAnimationFrame(loop);
+    </script>
+
+</body>
+</html>
